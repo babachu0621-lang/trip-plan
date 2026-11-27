@@ -73,18 +73,53 @@
       </table>
     </section>
 
-    <!-- 4. 준비물 (체크 기능은 2단계에서) -->
+    <!-- 4. 준비물 -->
     <section id="packing" aria-labelledby="packing-title">
       <h2 id="packing-title">준비물</h2>
       <ul>
-        <li>여권</li>
-        <li>유심</li>
-        <li>엔화 3만엔 (1인)</li>
-        <li>우산</li>
+        <li><label><input type="checkbox" value="passport" autocomplete="off"> 여권</label></li>
+        <li><label><input type="checkbox" value="usim" autocomplete="off"> 유심</label></li>
+        <li><label><input type="checkbox" value="yen" autocomplete="off"> 엔화 3만엔 (1인)</label></li>
+        <li><label><input type="checkbox" value="umbrella" autocomplete="off"> 우산</label></li>
       </ul>
+      <p id="packing-message" role="status"></p>
     </section>
 
   </main>
+
+  <script>
+    'use strict';
+
+    // 체크한 준비물은 이 휴대폰(브라우저)에만 저장한다.
+    const STORAGE_KEY = 'trip-packing-checked';
+    const boxes = [...document.querySelectorAll('#packing input[type="checkbox"]')];
+    const message = document.getElementById('packing-message');
+
+    function loadChecked() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(saved)) throw new Error('저장된 값의 형식이 올바르지 않음');
+        for (const box of boxes) box.checked = saved.includes(box.value);
+      } catch (error) {
+        console.error(error);
+        message.textContent = '저장된 체크를 불러오지 못했어요. 다시 체크해 주세요.';
+      }
+    }
+
+    function saveChecked() {
+      try {
+        const checked = boxes.filter((box) => box.checked).map((box) => box.value);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+        message.textContent = '';
+      } catch (error) {
+        console.error(error);
+        message.textContent = '저장하지 못했어요. 페이지를 다시 열면 체크가 사라질 수 있어요.';
+      }
+    }
+
+    for (const box of boxes) box.addEventListener('change', saveChecked);
+    loadChecked();
+  </script>
 
 </body>
 </html>
